@@ -16,6 +16,7 @@ export default defineConfig([
     files: ["**/*.{js,jsx}"],
     extends: [
       js.configs.recommended,
+      'prettier',
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite,
     ],
