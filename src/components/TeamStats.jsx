@@ -2,20 +2,19 @@ import playByPlayData from '../data/play-by-play.json';
 import { getFinalScore, buildTeamTotals } from '../utils/stats';
 import { formatPercent } from '../utils/formatPercent';
 import StatRow from './StatRow';
+import { getTeams } from '../utils/getTeams'
 
 function TeamStats() {
-  const homeTeamName = 'Home';
-  const awayTeamName = 'Away';
+  const {home, away} = getTeams(playByPlayData.actions)
   const { scoreHome, scoreAway } = getFinalScore(playByPlayData.actions);
   const result = buildTeamTotals(playByPlayData.actions);
 
   return (
-    <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200 max-w-5xl mx-auto mb-6">
-      <h2 className="text-lg font-semibold text-slate-900 mb-4">Team Stats</h2>
-      <div className="team-row">
+    <div className="bg-[var(--card)] rounded-xl shadow-sm p-6 border border-slate-200 max-w-5xl mx-auto mb-6">
+      <div className="grid grid-cols-3 items-center text-center">
         <div>
           <div className="text-sm text-slate-500 uppercase tracking-wide">
-            { homeTeamName }
+            { home }
           </div>
           <div className="text-4xl font-bold text-slate-900">{ scoreHome }</div>
         </div>
@@ -26,7 +25,7 @@ function TeamStats() {
 
         <div>
           <div className="text-sm text-slate-500 uppercase tracking-wide">
-            { awayTeamName }
+            { away }
           </div>
           <div className="text-4xl font-bold text-slate-900">{ scoreAway }</div>
         </div>
