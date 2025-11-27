@@ -61,6 +61,10 @@ function TeamStats() {
         )})`}
       />
 
+      <StatRow left={result.home.oreb} label="OREB" right={result.away.oreb} />
+
+      <StatRow left={result.home.dreb} label="DREB" right={result.away.dreb} />
+
       <StatRow left={result.home.reb} label="REB" right={result.away.reb} />
 
       <StatRow left={result.home.ast} label="AST" right={result.away.ast} />

@@ -6,7 +6,7 @@ export default function GameAnalysisView() {
   const [view, setView] = useState('shots');
 
   return (
-    <div className="bg-[var(--card)] rounded-xl shadow-sm p-6 max-w-5xl mx-auto border border-border">
+    <div className="bg-[var(--card)] rounded-xl shadow-sm p-6 max-w-5xl mx-auto border-[var(--border)]">
       <div className="flex justify-center mb-6">
         <div className="inline-flex bg-[var(--muted)] p-1 rounded-lg">
           <button

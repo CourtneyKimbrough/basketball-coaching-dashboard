@@ -1,7 +1,7 @@
 import playByPlayData from '../data/play-by-play.json';
 import TeamStats from '../components/TeamStats';
 import PlayByPlay from '../components/PlayByPlay';
-import PlayerFilter from '../components/PlayerFilter';
+
 import ShotChart from '../components/ShotChart';
 import { getTeams } from '../utils/getTeams'
 import { getGameDate } from '../utils/getGameDate'

@@ -57,50 +57,47 @@ export function buildTeamTotals(actions) {
   };
 
   for (const play of actions) {
-    if (play.isFieldGoal !== 1) continue;
-
     const side = play.location === 'h' ? 'home' : 'away';
 
-    // FG
-    result[side].fga++;
-    if (play.shotResult === 'Made') {
-      result[side].fgm++;
+    if (play.isFieldGoal === 1) {
+      result[side].fga++;
+      if (play.shotResult === 'Made') result[side].fgm++;
+
+      if (play.actionType === '3pt') {
+        result[side].tpa++;
+        if (play.shotResult === 'Made') result[side].tpm++;
+      }
     }
 
-    // 3PT
-    if (play.actionType === '3pt') {
-      result[side].tpa++;
-      if (play.shotResult === 'Made') result[side].tpm++;
-    }
-
-    // Free Throws
     if (play.actionType === 'freethrow') {
       result[side].fta++;
       if (play.shotResult === 'Made') result[side].ftm++;
     }
 
-    // Rebounds
     if (play.actionType === 'rebound') {
-      if (play.subType === 'offensive') result[side].oreb++;
-      if (play.subType === 'defensive') result[side].dreb++;
+      const sub = play.subType?.toLowerCase() || '';
+
+      if (['off', 'offensive', 'oreb'].includes(sub)) {
+        result[side].oreb++;
+      }
+
+      if (['def', 'defensive', 'dreb'].includes(sub)) {
+        result[side].dreb++;
+      }
     }
 
-    // Assists
     if (play.assistPersonId && play.assistPersonId !== 0) {
       result[side].ast++;
     }
 
-    // Turnovers
     if (play.actionType === 'turnover') {
       result[side].to++;
     }
 
-    // Steals
-    if (play.actionType === 'steal' || play.stealPersonId) {
+    if (play.actionType === 'steal') {
       result[side].stl++;
     }
 
-    // Blocks
     if (play.actionType === 'block') {
       result[side].blk++;
     }

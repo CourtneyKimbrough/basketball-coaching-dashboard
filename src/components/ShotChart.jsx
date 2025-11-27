@@ -1,130 +1,142 @@
-import playByPlayData from '../data/play-by-play.json';
-import { formatClock } from '../utils/formatClock';
+import { useState } from "react";
+import playByPlayData from "../data/play-by-play.json";
+import courthalf from "../assets/courthalf.svg";
+import { getTeamColors } from "../utils/getTeamColors";
 
 export default function ShotChart() {
-  const actions = playByPlayData.actions || [];
-  const rawShots = actions.filter((play) => {
-    return play.isFieldGoal == 1 && play.x != null && play.y != null;
-  });
+  const COURT_W = 500;
+  const COURT_H = 470;
 
-  const shots = rawShots.map((play) => ({
-    id: play.actionNumber,
-    x: play.x,
-    y: play.y,
-    team: play.teamTricode,
-    made: play.shotResult === 'Made',
-    player: play.playerName,
-    period: play.period,
-  }));
+  const SCALE = 0.92;
+  const OFFSET = (1 - SCALE) / 2;
+  const usableW = COURT_W * SCALE;
+  const usableH = COURT_H * SCALE;
+  const offsetX = COURT_W * OFFSET;
+  const offsetY = COURT_H * OFFSET;
+
+  const [hover, setHover] = useState(null);
+  const [teamFilter, setTeamFilter] = useState("ALL"); 
+
+  const shots = (playByPlayData.actions || [])
+    .filter((p) => p.isFieldGoal === 1 && p.x != null && p.y != null)
+    .filter((p) => teamFilter === "ALL" || p.teamTricode === teamFilter)
+    .map((s) => {
+      const team = getTeamColors(s.teamTricode);
+
+      let normX, rotX, rotY;
+
+      if (s.x < 50) {
+        // Left side
+        normX = s.x * 2;
+        rotX = s.y;
+        rotY = 100 - normX;
+      } else {
+        // Right Side
+        const rightNorm = (s.x - 50) * 2;
+
+        rotX = 100 - s.y; 
+        rotY = rightNorm;
+      }
+
+      // Map to court
+      const cx = offsetX + (rotX / 100) * usableW;
+      const cy = offsetY + (rotY / 100) * usableH;
+
+      return {
+        ...s,
+        cx,
+        cy,
+        team,
+      };
+    });
 
   return (
-    <div className="relative w-full aspect-[94/50] bg-orange-50 rounded-xl border border-orange-300 mx-auto overflow-hidden">
-      {/* Half court line */}
-      <div className="absolute top-0 bottom-0 left-1/2 w-[2px] bg-orange-300" />
+    <div className="w-full flex flex-col items-center mt-6">
 
-      {/* Center circle */}
-      <div
-        className="absolute border-2 border-orange-300 rounded-full"
-        style={{
-          top: '50%',
-          left: '50%',
-          width: '14%',
-          height: '28%',
-          transform: 'translate(-50%, -50%)',
-        }}
-      />
+      <div className="flex gap-3 mb-4">
+        <button
+          className={`px-3 py-1 rounded ${teamFilter === "ALL" ? "bg-neutral-800 text-white" : "bg-neutral-200"}`}
+          onClick={() => setTeamFilter("ALL")}
+        >
+          All
+        </button>
 
-      {/* Left 3-point arc */}
-      <div
-        className="absolute border-2 border-orange-400 rounded-l-full border-r-0"
-        style={{
-          top: '5%',
-          left: '0%',
-          width: '45%',
-          height: '90%',
-        }}
-      />
+        <button
+          className={`px-3 py-1 rounded ${teamFilter === "PHX" ? "bg-orange-500 text-white" : "bg-neutral-200"}`}
+          onClick={() => setTeamFilter("PHX")}
+        >
+          PHX
+        </button>
 
-      {/* Right 3-point arc */}
-      <div
-        className="absolute border-2 border-orange-400 rounded-r-full border-l-0"
-        style={{
-          top: '5%',
-          right: '0%',
-          width: '45%',
-          height: '90%',
-        }}
-      />
+        <button
+          className={`px-3 py-1 rounded ${teamFilter === "POR" ? "bg-red-500 text-white" : "bg-neutral-200"}`}
+          onClick={() => setTeamFilter("POR")}
+        >
+          POR
+        </button>
+      </div>
 
-      {/* Left paint / key */}
-      <div
-        className="absolute border-2 border-orange-400 bg-orange-200/30"
-        style={{
-          top: '30%',
-          left: '0%',
-          width: '15%',
-          height: '40%',
-        }}
-      />
+      <div className="relative" style={{ width: COURT_W, height: COURT_H }}>
+        {/* Court */}
+        <img
+          src={courthalf}
+          alt="court"
+          className="absolute top-0 left-0 w-full h-full"
+          style={{
+            transform: "rotate(180deg)",
+            transformOrigin: "center center",
+            backgroundColor: "#e5e5e5",
+          }}
+        />
 
-      {/* Right paint / key */}
-      <div
-        className="absolute border-2 border-orange-400 bg-orange-200/30"
-        style={{
-          top: '30%',
-          right: '0%',
-          width: '15%',
-          height: '40%',
-        }}
-      />
-
-      {/* Left hoop */}
-      <div
-        className="absolute bg-orange-500 rounded-full"
-        style={{
-          top: '50%',
-          left: '1.5%',
-          width: '3%',
-          height: '3%',
-          transform: 'translate(-50%, -50%)',
-        }}
-      />
-
-      {/* Right hoop */}
-      <div
-        className="absolute bg-orange-500 rounded-full"
-        style={{
-          top: '50%',
-          right: '1.5%',
-          width: '3%',
-          height: '3%',
-          transform: 'translate(50%, -50%)',
-        }}
-      />
-
-      {/* Shot dots */}
-      {shots.map((shot) => {
-        const left = `${shot.x}%`;
-        {/* 0 is the bottom of the court in the data but top of the box in CSS */}
-        const top = `${100 - shot.y}%`;
-
-        const dotColor = shot.made ? 'bg-emerald-500' : 'bg-rose-500';
-
-        return (
+        {/* Shot markers */}
+        {shots.map((shot, i) => (
           <div
-            key={shot.id}
-            className={`absolute w-2 h-2 rounded-full border border-white ${dotColor}`}
+            key={i}
+            onMouseEnter={() => setHover(shot)}
+            onMouseLeave={() => setHover(null)}
             style={{
-              left,
-              top,
-              transform: 'translate(-50%, -50%)',
+              position: "absolute",
+              width: 14,
+              height: 14,
+              fontSize: "12px",
+              fontWeight: "bold",
+              color:
+                shot.shotResult === "Made"
+                  ? shot.team.made
+                  : shot.team.missed,
+              left: shot.cx - 7,
+              top: shot.cy - 7,
+              pointerEvents: "auto",
             }}
-            title={`${shot.player || 'Unknown'} • ${
-              shot.made ? 'Made' : 'Missed'
-            } • Q${shot.period}`}
-          />
-        );
-      })}
+          >
+            {shot.shotResult === "Made" ? "O" : "X"}
+          </div>
+        ))}
+
+        {/* Tooltip */}
+        {hover && (
+          <div
+            style={{
+              position: "absolute",
+              left: hover.cx + 10,
+              top: hover.cy + 10,
+              background: "white",
+              padding: "8px",
+              borderRadius: "8px",
+              fontSize: "12px",
+              boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
+              zIndex: 20,
+            }}
+          >
+            <b>{hover.playerName}</b>
+            <br />
+            {hover.shotResult}
+            <br />
+            Q{hover.period}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
