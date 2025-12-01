@@ -1,5 +1,8 @@
 # NBA Play-by-Play Viewer
 
+## Live Demo
+
+https://willowy-shortbread-7b14ed.netlify.app/
 
 ## Tech Stack
 
