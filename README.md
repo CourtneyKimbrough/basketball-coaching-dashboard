@@ -1,4 +1,4 @@
-# NBA Play-by-Play Viewer
+# NBA Dashboard
 
 ## Live Demo
 
