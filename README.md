@@ -1,39 +1,66 @@
-# NBA Dashboard
+# Basketball Coaching Dashboard
+
+A web-based analytics dashboard designed to help coaches visualize and interpret game data more effectively. The app includes interactive visualizations, customizable filters, and an intuitive interface optimized for quick insights during game preparation or review.
 
 ## Live Demo
-
 https://willowy-shortbread-7b14ed.netlify.app/
+
+---
 
 ## Tech Stack
 
-- React
-- Vite
-- Tailwind CSS
+- **React** – component-based UI library for building interactive views  
+- **Vite** – fast, modern bundler and dev server  
+- **Tailwind CSS** – utility-first CSS for highly customizable UI styling  
 
 ### Tooling
+- **ESLint & Prettier** – code quality and formatting  
+- **PostCSS & Autoprefixer** – CSS transformations and cross-browser support  
 
-- ESLint & Prettier (code quality & formatting)
-- PostCSS & Autoprefixer (CSS processing)
+---
 
 ## Technical Decisions
 
-I chose to use React because it is simple, fast, industry-standard, and scalable should I want to add more features in the future. Deciding to use a component library like React is a better choice than using a low-level DOM tool like vanilla.js or jQuery because they don't have built-in state management and using a full-stack framework such as Angular or Next.js would have increased the complexity with no benefit. React gives fast state updates without the overhead. Additionally, using a server framework such as Django or Flask would not have made sense as there is no server logic in this app. Lastly, I chose React specifically compared to other component libraries because it has more resources and is more well known than its counterparts such as Vue and Solid.js.
+### **React**
+I chose React because it provides a scalable component architecture and efficient state updates—ideal for interactive data visualizations. React strikes a balance between flexibility and developer experience, offering:
 
-I chose to use Vite because it's a fast and modern development environment that doesn't require configuration. Create React App is outdated and slow, and Webpack would be too complex for this app.
+- Fast virtual DOM rendering  
+- Wide ecosystem support  
+- A predictable state management model  
 
-While there are many benefits, some tradeoffs include that there is no server-side rendering, which can lead to worse SEO and initial load performance, and client-side only performance limits. If the app grows, some work will need to be offloaded to a server.
+Heavier frameworks like Angular or SSR tools like Next.js would have introduced unnecessary complexity since this app does not require routing, server-side rendering, or backend logic.
 
-I chose Tailwind because it's a fast way to build UIs and you can build custom interfaces, unlike its counterpart Bootstrap.
+### **Vite**
+Vite offers near-instant dev server startup and extremely fast HMR, making the development cycle far smoother compared to Create React App or Webpack. Its zero-config setup allowed me to focus on building features rather than tooling.
 
-## Data Findings
+### **Tailwind CSS**
+Tailwind was selected for its flexibility and speed. It enables building fully custom UIs without the constraints of component-heavy frameworks like Bootstrap, while keeping styles consistent and maintainable.
 
-One interesting part of the data is that the shot coordinates are scaled to a full-sized court, although X and Y both range from 0 to 100. When creating my half-court diagram, I had to apply different transformations to data points on each side of the court.
+### **Tradeoffs**
+- Client-side rendering means no automatic SEO benefits  
+- Large datasets may require offloading some future logic to a server  
+- All computation happens in the browser, which is fine for this project but may require optimization as the dashboard expands  
 
-Another interesting part of the data is that many fields are blank, which can cause errors if you don't code carefully around them. One way I handled this was by adding conditional statements to my play-by-play list to ensure that if data was missing, the app would still work smoothly.
+---
 
-## Feature Description
+## Data Handling
 
-For my custom feature, I added a shot chart which shows a half-court diagram and utilizes the coordinates for attempted and made shots. You can toggle between all shots or filter by each team. Additionally, if you hover over a point, you can see who took the shot, whether they made it, and what quarter it was in.
+The application works with structured basketball play-by-play data. A few specific challenges included:
+
+- **Missing fields:** Some entries had null or incomplete values, requiring defensive conditional checks to prevent rendering errors.
+- **Coordinate transformations:** Shot locations were provided as normalized values (0–100). Custom transformations were implemented to map these coordinates onto a half-court SVG diagram accurately.
+
+---
+
+## Features
+
+### **Interactive Shot Visualization**
+- Displays shots on a half-court diagram  
+- Hovering reveals player, shot result, and game context  
+- Supports filtering between teams or viewing all shots  
+
+### **Coach-Focused Insights**
+The dashboard is built with coaches in mind—providing at-a-glance visual context to help with strategy, tendencies, and post-game breakdowns.
 
 ## How to Run This App
 
@@ -48,16 +75,6 @@ For my custom feature, I added a shot chart which shows a half-court diagram and
    ```
    The app will be available at [http://localhost:5173](http://localhost:5173) (or the port shown in your terminal).
 
-## AI Disclosure
-
-- **Figma AI**: Used to design a mockup for the general layout and color scheme. It helped guide the overall look and feel of the app.
-- **GitHub Copilot**: Assisted with minor debugging tasks (e.g., import errors) and helped add generic rules to the ESLint config.
-- **ChatGPT**: Helped refine the logic for transforming shot coordinates to fit a half-court diagram.
-
-
-## Resources
-
-- Half-court SVG from the NBA website.
 
 
 
