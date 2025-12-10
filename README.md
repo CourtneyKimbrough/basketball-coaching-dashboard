@@ -5,6 +5,7 @@ A web-based analytics dashboard designed to help coaches visualize and interpret
 ## Live Demo
 https://willowy-shortbread-7b14ed.netlify.app/
 
+![Demo](src/assets/demo.gif)
 ---
 
 ## Tech Stack
